@@ -1,0 +1,1156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Deborupa Pal — Data Scientist, Healthcare</title>
+<meta name="description" content="Deborupa Pal builds clinical data pipelines: PHI de-identification, LLM abstraction, and OMOP mapping for health systems and research teams." />
+<meta name="author" content="Deborupa Pal" />
+<meta name="theme-color" content="#eceef1" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0a0d16" media="(prefers-color-scheme: dark)" />
+
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Deborupa Pal — Data Scientist, Healthcare" />
+<meta property="og:description" content="Clinical data, made usable. De-identification, clinical NLP, and OMOP mapping at production scale." />
+<meta name="twitter:card" content="summary" />
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A9%BA%3C/text%3E%3C/svg%3E" />
+
+<style>
+  html, body { margin: 0; padding: 0; }
+</style>
+</head>
+<body>
+<style>
+  :root {
+    --ground: #eceef1;
+    --surface: #ffffff;
+    --sunk: #e3e6eb;
+    --ink: #0e1524;
+    --ink-2: #48526a;
+    --ink-3: #7b849b;
+    --line: #d6dae2;
+    --line-2: #c0c6d2;
+    --accent: #2536a6;
+    --accent-tint: #dfe3fa;
+
+    --display: "Helvetica Neue", Helvetica, "Arial Nova", Arial, sans-serif;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, "DejaVu Sans Mono", Consolas, monospace;
+
+    --measure: 62ch;
+    --edge: clamp(20px, 5vw, 64px);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #0a0d16;
+      --surface: #111725;
+      --sunk: #0e1421;
+      --ink: #e9ebf2;
+      --ink-2: #a3abc0;
+      --ink-3: #757e95;
+      --line: #212938;
+      --line-2: #2f394c;
+      --accent: #8fa0ff;
+      --accent-tint: #1a2140;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground: #0a0d16;
+    --surface: #111725;
+    --sunk: #0e1421;
+    --ink: #e9ebf2;
+    --ink-2: #a3abc0;
+    --ink-3: #757e95;
+    --line: #212938;
+    --line-2: #2f394c;
+    --accent: #8fa0ff;
+    --accent-tint: #1a2140;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 17px;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: inherit; }
+
+  a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 var(--edge);
+  }
+
+  /* ============ top bar ============ */
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--ground) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar .wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    height: 58px;
+  }
+  .mark {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .mark::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    background: var(--accent);
+  }
+  .topnav {
+    display: flex;
+    gap: clamp(14px, 3vw, 30px);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .topnav a {
+    text-decoration: none;
+    color: var(--ink-2);
+    padding-bottom: 2px;
+    border-bottom: 1px solid transparent;
+    transition: color 150ms ease, border-color 150ms ease;
+  }
+  .topnav a:hover { color: var(--ink); border-bottom-color: var(--accent); }
+  .topnav a.here { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ============ hero ============ */
+
+  .hero { padding: clamp(56px, 11vw, 116px) 0 clamp(40px, 7vw, 76px); }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(36px, 6vw, 64px);
+    align-items: center;
+  }
+  @media (min-width: 900px) {
+    .hero-grid { grid-template-columns: 1.08fr 0.92fr; }
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.73rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .eyebrow::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  h1 {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(3rem, 8.4vw, 5.6rem);
+    line-height: 0.94;
+    letter-spacing: -0.042em;
+    margin: 20px 0 0;
+    text-wrap: balance;
+  }
+  h1 .thin { display: block; color: var(--ink-3); font-weight: 400; }
+
+  .thesis {
+    font-size: clamp(1.1rem, 2.1vw, 1.34rem);
+    line-height: 1.5;
+    color: var(--ink-2);
+    max-width: 46ch;
+    margin: 26px 0 0;
+  }
+  .thesis strong { color: var(--ink); font-weight: 400; box-shadow: inset 0 -0.42em 0 var(--accent-tint); }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    margin-top: 34px;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+  }
+  .btn {
+    text-decoration: none;
+    background: var(--accent);
+    color: var(--surface);
+    padding: 11px 20px;
+    letter-spacing: 0.05em;
+    border: 1px solid var(--accent);
+    transition: opacity 150ms ease, transform 150ms ease;
+  }
+  :root[data-theme="dark"] .btn { color: #0a0d16; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .btn { color: #0a0d16; }
+  }
+  .btn:hover { opacity: 0.88; transform: translateY(-1px); }
+  .ghost {
+    text-decoration: none;
+    color: var(--ink-2);
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line-2);
+    transition: color 150ms ease, border-color 150ms ease;
+  }
+  .ghost:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* canvas motif */
+
+  .motif {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    aspect-ratio: 5 / 4;
+    overflow: hidden;
+  }
+  .motif canvas { display: block; width: 100%; height: 100%; }
+  .motif-label {
+    position: absolute;
+    left: 14px;
+    bottom: 12px;
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .motif-label b { color: var(--accent); font-weight: 400; }
+
+  /* ============ stat band ============ */
+
+  .band {
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    background: var(--sunk);
+  }
+  .band .wrap {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: var(--line);
+    padding: 0;
+    max-width: 1180px;
+  }
+  @media (min-width: 760px) {
+    .band .wrap { grid-template-columns: repeat(4, 1fr); }
+  }
+  .stat {
+    background: var(--ground);
+    padding: 26px clamp(18px, 3vw, 30px) 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .stat .n {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(1.9rem, 4vw, 2.5rem);
+    letter-spacing: -0.035em;
+    line-height: 1;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat .k {
+    font-family: var(--mono);
+    font-size: 0.71rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    line-height: 1.45;
+  }
+
+  /* ============ sections ============ */
+
+  section { padding: clamp(56px, 9vw, 100px) 0; }
+
+  .sec-head {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: clamp(28px, 5vw, 48px);
+  }
+  .sec-head h2 {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(1.75rem, 4.2vw, 2.6rem);
+    letter-spacing: -0.035em;
+    line-height: 1.04;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .sec-head p {
+    margin: 0;
+    color: var(--ink-2);
+    max-width: var(--measure);
+    font-size: 1.02rem;
+  }
+
+  /* ============ case studies ============ */
+
+  .cases { display: flex; flex-direction: column; }
+
+  .case {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px 48px;
+    padding: clamp(28px, 4vw, 42px) 0;
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 860px) {
+    .case { grid-template-columns: minmax(0, 1fr) 232px; }
+  }
+
+  .case-tag {
+    font-family: var(--mono);
+    font-size: 0.71rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 14px;
+  }
+  .case-tag::before {
+    content: "";
+    width: 18px;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  .case h3 {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(1.3rem, 2.7vw, 1.75rem);
+    letter-spacing: -0.028em;
+    line-height: 1.12;
+    margin: 0;
+    max-width: 22ch;
+    text-wrap: balance;
+  }
+  .case p {
+    margin: 14px 0 0;
+    color: var(--ink-2);
+    max-width: var(--measure);
+    font-size: 1rem;
+  }
+  .case p .hl { color: var(--ink); }
+
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 20px;
+  }
+  .stack span {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--ink-2);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    padding: 3px 9px;
+  }
+
+  .case-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-self: start;
+  }
+  @media (min-width: 860px) {
+    .case-aside {
+      border-left: 1px solid var(--line);
+      padding-left: 26px;
+    }
+  }
+  .case-aside .figure {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(2.4rem, 5vw, 3.15rem);
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .case-aside .figure.text {
+    font-size: clamp(1.15rem, 2.4vw, 1.4rem);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+  .case-aside .caption {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    line-height: 1.5;
+    color: var(--ink-3);
+  }
+  .case-aside .where {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    line-height: 1.6;
+  }
+
+  /* ============ research grid ============ */
+
+  .research {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  @media (min-width: 800px) { .research { grid-template-columns: repeat(3, 1fr); } }
+
+  .rcard {
+    background: var(--surface);
+    padding: 26px 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .rcard h3 {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 1.08rem;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .rcard p { margin: 0; font-size: 0.95rem; color: var(--ink-2); }
+  .rcard .tools {
+    margin-top: auto;
+    padding-top: 10px;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .ribbon {
+    align-self: flex-start;
+    font-family: var(--mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-tint);
+    padding: 3px 8px;
+  }
+
+  /* ============ capabilities ============ */
+
+  .caps { display: flex; flex-direction: column; }
+  .cap {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px 40px;
+    padding: 22px 0;
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 760px) { .cap { grid-template-columns: 210px minmax(0, 1fr); } }
+  .cap:last-child { border-bottom: 1px solid var(--line); }
+  .cap h3 {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin: 3px 0 0;
+  }
+  .cap .tags { display: flex; flex-wrap: wrap; gap: 7px; }
+  .cap .tags span {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--ink-2);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    padding: 3px 10px;
+  }
+  .cap .tags span.key {
+    color: var(--accent);
+    background: var(--accent-tint);
+    border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+  }
+
+  /* ============ about ============ */
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(32px, 5vw, 56px);
+  }
+  @media (min-width: 880px) { .about-grid { grid-template-columns: 1.15fr 0.85fr; } }
+
+  .about-body p {
+    margin: 0 0 18px;
+    max-width: var(--measure);
+    font-size: 1.06rem;
+    color: var(--ink-2);
+  }
+  .about-body p:first-child { color: var(--ink); font-size: 1.16rem; }
+  .about-body p:last-child { margin-bottom: 0; }
+
+  .path { display: flex; flex-direction: column; }
+  .path h3 {
+    font-family: var(--mono);
+    font-size: 0.73rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 6px;
+  }
+  .path-row {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 16px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+  .path-row .yr {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+    padding-top: 3px;
+  }
+  .path-row .what { font-size: 0.97rem; line-height: 1.45; }
+  .path-row .what small {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.71rem;
+    color: var(--ink-3);
+    margin-top: 3px;
+  }
+
+  /* ============ contact ============ */
+
+  .contact-sec { border-top: 1px solid var(--line); background: var(--sunk); }
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 30px;
+    align-items: end;
+  }
+  @media (min-width: 800px) { .contact-grid { grid-template-columns: 1fr auto; } }
+
+  .contact-grid h2 {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(2rem, 5.6vw, 3.4rem);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .contact-grid p {
+    margin: 16px 0 0;
+    color: var(--ink-2);
+    max-width: 48ch;
+  }
+  .contact-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    font-family: var(--mono);
+    font-size: 0.86rem;
+  }
+  .contact-list a {
+    text-decoration: none;
+    border-bottom: 1px solid var(--line-2);
+    padding-bottom: 2px;
+    transition: color 150ms ease, border-color 150ms ease;
+  }
+  .contact-list a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  .contact-list .plain { color: var(--ink-3); }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 22px 0 34px;
+  }
+  footer .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px 24px;
+    font-family: var(--mono);
+    font-size: 0.71rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  /* ============ reveal ============ */
+
+  .rv {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 620ms cubic-bezier(0.2, 0.7, 0.3, 1), transform 620ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  .rv.in { opacity: 1; transform: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rv { opacity: 1; transform: none; transition: none; }
+    * { transition-duration: 1ms !important; animation: none !important; }
+    html { scroll-behavior: auto; }
+  }
+
+  html { scroll-behavior: smooth; }
+</style>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="#top">Deborupa&nbsp;Pal</a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="#work">Work</a>
+      <a href="#research">Research</a>
+      <a href="#capabilities">Capabilities</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero wrap">
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow">Data Scientist · Healthcare</p>
+        <h1>Clinical data,<span class="thin">made usable.</span></h1>
+        <p class="thesis">
+          I build the pipelines that stand between raw hospital systems and the datasets
+          researchers can actually trust — <strong>de-identification</strong>,
+          <strong>clinical NLP</strong>, and <strong>OMOP mapping</strong> at production scale.
+        </p>
+        <div class="hero-actions">
+          <a class="btn" href="#work">See the work</a>
+          <a class="ghost" href="mailto:deborupa.pal702@gmail.com">deborupa.pal702@gmail.com</a>
+        </div>
+      </div>
+
+      <figure class="motif" aria-hidden="true">
+        <canvas id="redact"></canvas>
+        <figcaption class="motif-label">De-identification pass · <b>PHI redacted</b></figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="wrap">
+      <div class="stat"><span class="n">5</span><span class="k">Years in healthcare analytics</span></div>
+      <div class="stat"><span class="n">94%</span><span class="k">PHI redaction accuracy</span></div>
+      <div class="stat"><span class="n">4</span><span class="k">Health systems &amp; research orgs</span></div>
+      <div class="stat"><span class="n">1</span><span class="k">Common data model, everywhere</span></div>
+    </div>
+  </div>
+
+  <section id="work" class="wrap">
+    <div class="sec-head rv">
+      <h2>Selected work</h2>
+      <p>
+        Six pipelines and platforms built for clinicians, investigators, and the people who
+        depend on the numbers being right.
+      </p>
+    </div>
+
+    <div class="cases">
+      <article class="case rv">
+        <div>
+          <p class="case-tag">Clinical NLP · Privacy</p>
+          <h3>PHI de-identification for unstructured notes</h3>
+          <p>
+            Free-text clinical notes hold the richest signal in the record and the most identifiers,
+            so they stall at the compliance gate. I built a redaction pipeline that strips protected
+            health information from note text before it reaches an analyst,
+            <span class="hl">reaching 94% redaction accuracy</span> and opening narrative data to
+            research use.
+          </p>
+          <div class="stack"><span>Python</span><span>Clinical NLP</span><span>HIPAA</span><span>PostgreSQL</span></div>
+        </div>
+        <aside class="case-aside">
+          <span class="figure">94%</span>
+          <span class="caption">redaction accuracy on unstructured notes</span>
+          <span class="where">IU School of Medicine<br />2025 — present</span>
+        </aside>
+      </article>
+
+      <article class="case rv">
+        <div>
+          <p class="case-tag">LLM Abstraction</p>
+          <h3>Social determinants, abstracted from oncology trial notes</h3>
+          <p>
+            Trial teams were reading notes by hand to capture social determinants of health. I put
+            GPT-4o behind a structured abstraction pipeline that pulls those variables out of the
+            narrative directly, <span class="hl">cutting manual chart abstraction effort by 23%</span>
+            while keeping the output in a reviewable form.
+          </p>
+          <div class="stack"><span>GPT-4o</span><span>LLM prompting</span><span>Python</span><span>Oncology trials</span></div>
+        </div>
+        <aside class="case-aside">
+          <span class="figure">23%</span>
+          <span class="caption">less manual abstraction effort</span>
+          <span class="where">IU School of Medicine<br />2025 — present</span>
+        </aside>
+      </article>
+
+      <article class="case rv">
+        <div>
+          <p class="case-tag">Research Platform</p>
+          <h3>MIMIC-IV, stood up as a working research database</h3>
+          <p>
+            Critical-care research needs more than a downloaded dataset. I deployed MIMIC-IV in
+            PostgreSQL with indexed cohort views on top, so
+            <span class="hl">clinicians and research staff query cohorts directly</span> instead of
+            waiting on someone to write the extract for them.
+          </p>
+          <div class="stack"><span>MIMIC-IV</span><span>PostgreSQL</span><span>SQL</span><span>Cohort design</span></div>
+        </div>
+        <aside class="case-aside">
+          <span class="figure text">Self-serve cohorts</span>
+          <span class="caption">used by clinicians and research staff</span>
+          <span class="where">IU School of Medicine<br />2025 — present</span>
+        </aside>
+      </article>
+
+      <article class="case rv">
+        <div>
+          <p class="case-tag">Data Engineering · OMOP</p>
+          <h3>Re-engineering the INPC-to-OMOP ETL</h3>
+          <p>
+            Nightly Common Data Model loads are only useful if they finish and finish correctly. I
+            rebuilt the INPC-to-OMOP ETL to <span class="hl">run 9% faster with stable nightly
+            loads</span>, added QC scripts validating REDCap-to-OMOP field mappings before each run,
+            and documented the mapping and vocabulary decisions so other teams can reproduce a
+            cohort build without guessing.
+          </p>
+          <div class="stack"><span>OMOP CDM</span><span>REDCap</span><span>PySpark</span><span>dbt</span><span>SQL</span></div>
+        </div>
+        <aside class="case-aside">
+          <span class="figure">9%</span>
+          <span class="caption">faster runtime, stabilized nightly CDM loads</span>
+          <span class="where">IU School of Medicine<br />2025 — present</span>
+        </aside>
+      </article>
+
+      <article class="case rv">
+        <div>
+          <p class="case-tag">EMR Systems</p>
+          <h3>Rebuilding the OpenEMR backend pipeline</h3>
+          <p>
+            Research teams were working from stale extracts. I rebuilt the OpenEMR backend ETL,
+            <span class="hl">cutting processing time 12% across 500+ weekly records</span> and
+            delivering near real-time refreshes to teams tracking utilization and outcome trends —
+            alongside SQL dashboards that improved resource allocation by 20%.
+          </p>
+          <div class="stack"><span>OpenEMR</span><span>MySQL</span><span>phpMyAdmin</span><span>SQL dashboards</span></div>
+        </div>
+        <aside class="case-aside">
+          <span class="figure">12%</span>
+          <span class="caption">faster processing on 500+ weekly records</span>
+          <span class="where">Indiana University<br />2023 — 2024</span>
+        </aside>
+      </article>
+
+      <article class="case rv">
+        <div>
+          <p class="case-tag">Operations · Public Health</p>
+          <h3>Shorter waits at the front desk, fewer deaths downstream</h3>
+          <p>
+            At Kasturba Hospital I redesigned the SQL-backed patient registration workflow and
+            <span class="hl">cut average wait time by 15%</span>, built Tableau dashboards with
+            clinicians to track volume and throughput, and modeled public health surveillance data
+            supporting a <span class="hl">12% reduction in diarrheal fatalities</span>. I also led
+            the facility-wide, HIPAA-compliant move from paper records to electronic systems.
+          </p>
+          <div class="stack"><span>SQL</span><span>Tableau</span><span>Python</span><span>Surveillance data</span></div>
+        </div>
+        <aside class="case-aside">
+          <span class="figure">15%</span>
+          <span class="caption">shorter average patient wait time</span>
+          <span class="where">Kasturba Hospital, Manipal<br />2021 — 2023</span>
+        </aside>
+      </article>
+    </div>
+  </section>
+
+  <section id="research" class="wrap">
+    <div class="sec-head rv">
+      <h2>Research &amp; independent projects</h2>
+      <p>Population health questions I took on outside of production work.</p>
+    </div>
+
+    <div class="research rv">
+      <article class="rcard">
+        <h3>Risk factors for diabetes</h3>
+        <p>Identified and visualized the factors most strongly associated with diabetes outcomes across a population cohort.</p>
+        <span class="tools">RStudio · Tableau</span>
+      </article>
+
+      <article class="rcard">
+        <h3>Panic disorder prediction</h3>
+        <p>Built machine learning models with SMOTE resampling to flag individuals at elevated risk, handling severe class imbalance.</p>
+        <span class="tools">Python · scikit-learn · SMOTE</span>
+      </article>
+
+      <article class="rcard">
+        <span class="ribbon">Best Project Award</span>
+        <h3>US drug-related mortality patterns</h3>
+        <p>Designed and managed a database analyzing national trends in drug-related mortality for public health insight.</p>
+        <span class="tools">SQL · Database design</span>
+      </article>
+    </div>
+  </section>
+
+  <section id="capabilities" class="wrap">
+    <div class="sec-head rv">
+      <h2>What I work with</h2>
+    </div>
+
+    <div class="caps rv">
+      <div class="cap">
+        <h3>Healthcare data</h3>
+        <div class="tags">
+          <span class="key">OMOP CDM</span><span class="key">MIMIC-IV</span><span>REDCap</span>
+          <span>EHR / EMR (OpenEMR)</span><span>PHI de-identification</span><span>HIPAA</span><span>ICD-10</span>
+        </div>
+      </div>
+      <div class="cap">
+        <h3>Languages</h3>
+        <div class="tags">
+          <span class="key">Python</span><span>pandas</span><span>scikit-learn</span>
+          <span class="key">SQL</span><span>PL/SQL</span><span>PySpark</span><span>R</span><span>dbt</span>
+        </div>
+      </div>
+      <div class="cap">
+        <h3>AI &amp; machine learning</h3>
+        <div class="tags">
+          <span class="key">Clinical NLP</span><span>LLM prompting (GPT-4o)</span><span>Predictive modeling</span>
+          <span>SMOTE</span><span>Claude Code</span><span>Codex</span>
+        </div>
+      </div>
+      <div class="cap">
+        <h3>Platforms</h3>
+        <div class="tags">
+          <span class="key">PostgreSQL</span><span>MySQL</span><span>Snowflake</span><span>Databricks</span>
+          <span>RStudio</span><span>Tableau</span><span>Power BI</span><span>Advanced Excel</span><span>Office 365</span>
+        </div>
+      </div>
+      <div class="cap">
+        <h3>Cloud &amp; delivery</h3>
+        <div class="tags">
+          <span>AWS</span><span>Azure</span><span>JIRA</span><span>Kanban</span><span>Agile / SDLC</span>
+          <span>Business intelligence analysis</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="wrap">
+    <div class="about-grid">
+      <div class="about-body rv">
+        <div class="sec-head"><h2>About</h2></div>
+        <p>
+          I'm a data scientist in Indianapolis working at the point where hospital systems meet
+          research questions.
+        </p>
+        <p>
+          Most of my work is unglamorous and load-bearing: mapping a source system to the OMOP
+          Common Data Model, validating that a REDCap field still means what it meant last quarter,
+          making a nightly load finish before morning. The interesting part is what it unlocks —
+          once the plumbing holds, a clinician can ask a question on Monday and have a defensible
+          answer by Wednesday.
+        </p>
+        <p>
+          Lately that's meant pointing large language models at clinical text: redacting identifiers
+          out of notes, abstracting social determinants from oncology trial documentation, and
+          building enough scaffolding around the model that the output is reviewable rather than
+          just plausible.
+        </p>
+        <p>
+          Before Indianapolis I spent two years inside a hospital in Manipal, India, watching how
+          data actually gets created at the registration desk. That's stayed with me.
+        </p>
+      </div>
+
+      <div class="path rv">
+        <h3>Path</h3>
+        <div class="path-row">
+          <span class="yr">2025 —</span>
+          <span class="what">Data Scientist<small>IU School of Medicine · Remote</small></span>
+        </div>
+        <div class="path-row">
+          <span class="yr">2024</span>
+          <span class="what">Data Science Intern<small>GTechnologies · AI-driven EMR module, +13% data access</small></span>
+        </div>
+        <div class="path-row">
+          <span class="yr">2023 — 2024</span>
+          <span class="what">Research Data Analyst &amp; Teaching Assistant<small>Indiana University, Indianapolis</small></span>
+        </div>
+        <div class="path-row">
+          <span class="yr">2021 — 2023</span>
+          <span class="what">Data Analyst<small>Kasturba Hospital · Manipal, India</small></span>
+        </div>
+        <div class="path-row">
+          <span class="yr">M.S.</span>
+          <span class="what">Health Informatics<small>Indiana University, Indianapolis</small></span>
+        </div>
+        <div class="path-row">
+          <span class="yr">B.S.</span>
+          <span class="what">Health Information Management<small>Manipal Academy of Higher Education</small></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact-sec">
+    <div class="wrap">
+      <div class="contact-grid rv">
+        <div>
+          <h2>Have clinical data that isn't research-ready yet?</h2>
+          <p>
+            I'm open to work on de-identification, OMOP mapping, clinical NLP, and analytics
+            infrastructure — remote or Indianapolis-based.
+          </p>
+        </div>
+        <div class="contact-list">
+          <a href="mailto:deborupa.pal702@gmail.com">deborupa.pal702@gmail.com</a>
+          <a href="tel:+19452338537">(945) 233-8537</a>
+          <span class="plain">Indianapolis, IN · US Citizen</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Deborupa Pal — Data Scientist</span>
+    <span>Healthcare analytics · Clinical NLP · OMOP</span>
+  </div>
+</footer>
+
+<script>
+  /* ---- hero motif: clinical note text, redacted line by line ---- */
+  (function () {
+    const canvas = document.getElementById('redact');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let rows = [];
+    let w = 0;
+    let h = 0;
+
+    function palette() {
+      const cs = getComputedStyle(document.documentElement);
+      return {
+        text: cs.getPropertyValue('--ink-3').trim() || '#7b849b',
+        accent: cs.getPropertyValue('--accent').trim() || '#2536a6',
+        line: cs.getPropertyValue('--line').trim() || '#d6dae2',
+      };
+    }
+
+    let colors = palette();
+
+    function build() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      w = rect.width;
+      h = rect.height;
+      canvas.width = Math.max(1, Math.round(w * dpr));
+      canvas.height = Math.max(1, Math.round(h * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const padX = 22;
+      const padY = 26;
+      const lineH = 15;
+      const usable = w - padX * 2;
+      rows = [];
+
+      for (let y = padY; y < h - padY; y += lineH) {
+        const words = [];
+        let x = padX;
+        const indent = Math.random() < 0.12 ? 16 : 0;
+        x += indent;
+        const stop = padX + usable * (0.62 + Math.random() * 0.38);
+        while (x < stop) {
+          const wd = 12 + Math.random() * 46;
+          if (x + wd > padX + usable) break;
+          words.push({ x: x, w: wd, phi: Math.random() < 0.14, t: 0 });
+          x += wd + 6;
+        }
+        rows.push({ y: y, words: words });
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+
+      // faint margin rule, like a note printout
+      ctx.strokeStyle = colors.line;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(14.5, 0);
+      ctx.lineTo(14.5, h);
+      ctx.stroke();
+
+      for (const row of rows) {
+        for (const word of row.words) {
+          if (word.phi && word.t > 0) {
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = colors.accent;
+            const grow = Math.min(1, word.t);
+            ctx.fillRect(word.x, row.y - 1, word.w * grow, 8);
+          } else {
+            ctx.globalAlpha = 0.42;
+            ctx.fillStyle = colors.text;
+            ctx.fillRect(word.x, row.y, word.w, 5);
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    let cursor = 0;
+    let last = 0;
+
+    function tick(now) {
+      if (!last) last = now;
+      const dt = (now - last) / 1000;
+      last = now;
+
+      // advance the redaction head down the page, wrapping around
+      cursor += dt * 1.35;
+      if (cursor > rows.length + 6) {
+        cursor = 0;
+        for (const row of rows) for (const wd of row.words) wd.t = 0;
+      }
+
+      for (let i = 0; i < rows.length; i++) {
+        if (i < cursor) {
+          for (const wd of rows[i].words) {
+            if (wd.phi && wd.t < 1) wd.t = Math.min(1, wd.t + dt * 4.5);
+          }
+        }
+      }
+
+      draw();
+      requestAnimationFrame(tick);
+    }
+
+    function start() {
+      build();
+      if (reduce) {
+        for (const row of rows) for (const wd of row.words) wd.t = 1;
+        draw();
+      } else {
+        last = 0;
+        requestAnimationFrame(tick);
+      }
+    }
+
+    start();
+
+    let resizeTimer;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        cursor = 0;
+        build();
+        if (reduce) {
+          for (const row of rows) for (const wd of row.words) wd.t = 1;
+        }
+        draw();
+      }, 160);
+    });
+
+    const dark = window.matchMedia('(prefers-color-scheme: dark)');
+    if (dark.addEventListener) {
+      dark.addEventListener('change', function () {
+        colors = palette();
+        draw();
+      });
+    }
+  })();
+
+  /* ---- scroll reveal ---- */
+  (function () {
+    const items = document.querySelectorAll('.rv');
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      items.forEach(function (el) { el.classList.add('in'); });
+      return;
+    }
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+    items.forEach(function (el) { io.observe(el); });
+  })();
+
+  /* ---- nav highlight ---- */
+  (function () {
+    const links = Array.from(document.querySelectorAll('.topnav a'));
+    const targets = links
+      .map(function (a) { return document.querySelector(a.getAttribute('href')); })
+      .filter(Boolean);
+
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        links.forEach(function (a) {
+          a.classList.toggle('here', a.getAttribute('href') === '#' + e.target.id);
+        });
+      });
+    }, { rootMargin: '-20% 0px -68% 0px', threshold: 0 });
+
+    targets.forEach(function (t) { io.observe(t); });
+  })();
+</script>
+</body>
+</html>
